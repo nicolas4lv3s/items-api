@@ -5,7 +5,7 @@ package model
 // Item is the item itself
 type Item struct {
 	Name  string  `json:"name"`
-	Price float32 `json:"price"`
+	Quantity float32 `json:"price"`
 }
 
 // ValidationErrors helps formatting long errors 
@@ -24,8 +24,8 @@ func (i Item) Validate() *ValidationErrors {
 	if len(i.Name) > 150 {
 		errors = append(errors, "field name is large")
 	}
-	if i.Price <= 0.0 {
-		errors = append(errors, "price cannot be zero")
+	if i.Quantity <= 0 {
+		errors = append(errors, "Quantity cannot be zero")
 	}
 	// add more error checks while the API grows
 
