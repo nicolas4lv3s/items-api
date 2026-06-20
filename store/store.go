@@ -3,36 +3,43 @@
 package store
 
 import (
-	"github.com/nicolas4lv3s/items-api/model"
+	"database/sql"
 	"sync"
+
+	"github.com/nicolas4lv3s/items-api/model"
 )
+
 // ItemStore represents the data structure where we add each item
 type ItemStore struct {
-	items  map[int]model.Item
+	db     *sql.DB
 	nextID int
 	mu     sync.Mutex
 }
 
-// NewItemStore encapsulates and give access to ItemStore 
-func NewItemStore() *ItemStore {
+// NewItemStore encapsulates and give access to ItemStore
+func NewItemStore(db *sql.DB) *ItemStore {
 	return &ItemStore{
-		items:  make(map[int]model.Item),
+		db:     db,
 		nextID: 0,
 	}
 }
 
-// Each of these functions encapsulates the usage of ItemStore 
+// Each one of these functions encapsulates the usage of ItemStore
 
-func (s *ItemStore) CreateItem(item model.Item) model.Item {
+func (s *ItemStore) CreateItem(item model.Item) (model.Item, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	s.nextID++
-	s.items[s.nextID] = item
+	_, err := s.db.Exec(
+		"INSERT INTO items(name, quantity) VALUES(?,?)",
+		item.Name,
+		item.Quantity,
+	)
 
-	return item
+	return item, err
 }
 
+/* 
 func (s *ItemStore) ReplaceItem(id int, item model.Item) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -45,6 +52,7 @@ func (s *ItemStore) DeleteItem(id int) {
 	defer s.mu.Unlock()
 
 	delete(s.items, id)
+	s.nextID--
 }
 
 func (s *ItemStore) ListItems() []model.Item {
@@ -61,3 +69,4 @@ func (s *ItemStore) GetItem(id int) (model.Item, bool) {
 	item, ok := s.items[id]
 	return item, ok
 }
+*/

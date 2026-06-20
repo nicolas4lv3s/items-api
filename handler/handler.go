@@ -3,7 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
+	// "strconv"
 
 	"github.com/nicolas4lv3s/items-api/model"
 	"github.com/nicolas4lv3s/items-api/store"
@@ -21,17 +21,22 @@ func NewItemHandler(s *store.ItemStore) *ItemHandler {
 func (h *ItemHandler) CreateItem(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	var item model.Item
+	var createUserItem model.CreateItemRequest
 
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	// json error handling
-	if err := dec.Decode(&item); err != nil {
+	if err := dec.Decode(&createUserItem); err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{
 			"error": err.Error(),
 		})
 		return
+	}
+
+	var item = model.Item{
+		Name:     createUserItem.Name,
+		Quantity: createUserItem.Quantity,
 	}
 
 	errors := item.Validate()
@@ -42,12 +47,20 @@ func (h *ItemHandler) CreateItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	created := h.Store.CreateItem(item)
+	created, err := h.Store.CreateItem(item)
 
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{
+			"error": err.Error(),
+		})
+		return
+	}
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(created)
 }
 
+/*
 func (h *ItemHandler) ListItems(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-type", "application/json")
 
@@ -132,3 +145,4 @@ func (h *ItemHandler) ReplaceItem(w http.ResponseWriter, r *http.Request) {
 	h.Store.ReplaceItem(id, item)
 	w.WriteHeader(http.StatusNoContent)
 }
+*/

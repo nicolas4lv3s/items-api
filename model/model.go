@@ -4,8 +4,14 @@ package model
 
 // Item is the item itself
 type Item struct {
+	ID uint `json:"id,omitempty" db:"ID"`
+	Name  string  `json:"name" db:"Name"`
+	Quantity int `json:"quantity" db:"Quantity"`
+}
+
+type CreateItemRequest struct {
 	Name  string  `json:"name"`
-	Quantity float32 `json:"price"`
+	Quantity int `json:"quantity"`
 }
 
 // ValidationErrors helps formatting long errors 
@@ -35,5 +41,12 @@ func (i Item) Validate() *ValidationErrors {
 
 	return &ValidationErrors{
 		Errors: errors,
+	}
+}
+
+func (r CreateItemRequest) ToItem() Item {
+	return Item{
+		Name: r.Name,
+		Quantity: r.Quantity,
 	}
 }
