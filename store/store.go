@@ -66,9 +66,21 @@ func (s *ItemStore) ListItems() ([]model.Item, error) {
 	return items, nil
 }
 
-/*
-func (s *ItemStore) GetItem(id int) (model.Item, bool) {
-	item, ok := s.items[id]
-	return item, ok
+func (s *ItemStore) GetItem(id int) (*model.Item, error) {
+	var item model.Item
+
+	err := s.db.QueryRow(
+		"SELECT id, name, quantity FROM items WHERE id = ?",
+		id,
+	).Scan(&item.ID, &item.Name, &item.Quantity)
+
+	if err != nil {
+		if err == sql.ErrNoRows{
+			return nil, nil
+		}
+
+		return nil, err
+	}
+
+	return &item, nil
 }
-*/

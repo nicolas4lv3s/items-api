@@ -38,11 +38,11 @@ func main() {
 	// create a item
 	router.HandleFunc("POST /items", itemHandler.CreateItem)
 
-	// // list all items
+	// list all items
 	router.HandleFunc("GET /items", itemHandler.ListItems)
-	//
-	// // search for a item
-	// router.HandleFunc("GET /items/{id}", itemHandler.SearchItem)
+
+	// search for a item
+	router.HandleFunc("GET /items/{id}", itemHandler.SearchItem)
 	//
 	// // replace a item
 	// router.HandleFunc("PUT /items/{id}", itemHandler.ReplaceItem)

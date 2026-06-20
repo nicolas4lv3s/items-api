@@ -3,7 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
-	// "strconv"
+	"strconv"
 
 	"github.com/nicolas4lv3s/items-api/model"
 	"github.com/nicolas4lv3s/items-api/store"
@@ -68,7 +68,7 @@ func (h *ItemHandler) ListItems(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if len(items) == 0{
+	if len(items) == 0 {
 		items = []model.Item{}
 	}
 
@@ -79,28 +79,33 @@ func (h *ItemHandler) ListItems(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-/*
 func (h *ItemHandler) SearchItem(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type",
 		"application/json")
 
 	idStr := r.PathValue("id")
-
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		http.Error(w, `{"error":"invalid id"}`, http.StatusBadRequest)
+		http.Error(w, `{"error":"invalid id, type a positive integer"}`, http.StatusBadRequest)
 		return
 	}
 
-	item, ok := h.Store.GetItem(id)
-	if !ok {
-		http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
+	item, err := h.Store.GetItem(id)
+	if err != nil {
+		http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
+		return
+	}
+	
+	// there were no errors, but the item was not found
+	if item == nil {
+		http.Error(w, `{"error": "not found"}`, http.StatusNotFound)
 		return
 	}
 
 	json.NewEncoder(w).Encode(item)
 }
 
+/*
 func (h *ItemHandler) DeleteItem(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type",
