@@ -34,10 +34,7 @@ func (h *ItemHandler) CreateItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var item = model.Item{
-		Name:     createUserItem.Name,
-		Quantity: createUserItem.Quantity,
-	}
+	item := createUserItem.ToItem()
 
 	errors := item.Validate()
 
@@ -60,11 +57,20 @@ func (h *ItemHandler) CreateItem(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(created)
 }
 
-/*
 func (h *ItemHandler) ListItems(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-type", "application/json")
 
-	items := h.Store.ListItems()
+	items, err := h.Store.ListItems()
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{
+			"error": err.Error(),
+		})
+		return
+	}
+	if len(items) == 0{
+		items = []model.Item{}
+	}
 
 	dec := json.NewEncoder(w)
 	if err := dec.Encode(items); err != nil {
@@ -73,6 +79,7 @@ func (h *ItemHandler) ListItems(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+/*
 func (h *ItemHandler) SearchItem(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type",
 		"application/json")

@@ -39,32 +39,34 @@ func (s *ItemStore) CreateItem(item model.Item) (model.Item, error) {
 	return item, err
 }
 
-/* 
-func (s *ItemStore) ReplaceItem(id int, item model.Item) {
+// ListItems returns a slice of all the registers by iterating through the database
+func (s *ItemStore) ListItems() ([]model.Item, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	s.items[id] = item
-}
+	rows, err := s.db.Query("SELECT id, name, quantity FROM items")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-func (s *ItemStore) DeleteItem(id int) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	var items []model.Item
 
-	delete(s.items, id)
-	s.nextID--
-}
+	for rows.Next() {
+		var item model.Item
 
-func (s *ItemStore) ListItems() []model.Item {
-	items := make([]model.Item, 0, len(s.items))
+		err := rows.Scan(&item.ID, &item.Name, &item.Quantity)
+		if err != nil {
+			return nil, err
+		}
 
-	for _, item := range s.items {
 		items = append(items, item)
 	}
 
-	return items
+	return items, nil
 }
 
+/*
 func (s *ItemStore) GetItem(id int) (model.Item, bool) {
 	item, ok := s.items[id]
 	return item, ok

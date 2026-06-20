@@ -18,6 +18,7 @@ func main() {
 	}
 	defer db.Close()
 
+	// create if it doesn't exists
 	_, err = db.Exec(`
 		CREATE TABLE IF NOT EXISTS items (
 			id INTEGER PRIMARY KEY,
@@ -38,7 +39,7 @@ func main() {
 	router.HandleFunc("POST /items", itemHandler.CreateItem)
 
 	// // list all items
-	// router.HandleFunc("GET /items", itemHandler.ListItems)
+	router.HandleFunc("GET /items", itemHandler.ListItems)
 	//
 	// // search for a item
 	// router.HandleFunc("GET /items/{id}", itemHandler.SearchItem)
